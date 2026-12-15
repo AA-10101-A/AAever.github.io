@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Konkour Time!</title>
+<link rel="icon" href="./Kawaii Cosmic Galaxy Hourglass.png" type="image/png">
+
+<style>
+@font-face {
+  font-family: a;
+  src: url(./katibeh.ttf);
+}
+
+@font-face {
+  font-family: b;
+  src: url(./Brodaers-Regular.otf);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Tahoma, sans-serif;
+  color: #eaf5ff;
+  background:
+    radial-gradient(ellipse at 15% 20%, #123d83 0%, transparent 40%),
+    radial-gradient(ellipse at 85% 75%, #092e70 0%, transparent 42%),
+    radial-gradient(ellipse at 50% 50%, #071b45 0%, #020817 75%);
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 10% 20%, #fff, transparent),
+    radial-gradient(2px 2px at 30% 80%, #8ecbff, transparent),
+    radial-gradient(1px 1px at 70% 30%, #fff, transparent),
+    radial-gradient(2px 2px at 90% 60%, #9bd5ff, transparent),
+    radial-gradient(1px 1px at 50% 10%, #fff, transparent),
+    radial-gradient(2px 2px at 60% 90%, #fff, transparent);
+  background-size: 250px 250px;
+  opacity: 0.8;
+  z-index: -1;
+}
+
+.sky-star {
+  position: fixed;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: #fff;
+  animation: starTwinkle var(--twinkle-duration) ease-in-out var(--twinkle-delay) infinite;
+  opacity: var(--star-opacity);
+  box-shadow:
+    0 0 var(--glow-size) var(--star-color),
+    0 0 calc(var(--glow-size) * 2) var(--star-color);
+}
+
+@keyframes starTwinkle {
+  0%, 100% {
+    opacity: calc(var(--star-opacity) * .35);
+    transform: scale(.65);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  width: min(1050px, 94%);
+  margin: auto;
+  padding: 30px 0 55px;
+  text-align: center;
+  font-family: a;
+}
+
+h1 {
+  font-size: clamp(26px, 4vw, 38px);
+  color: #8bcaff;
+  text-shadow: 0 0 18px #168cff;
+  margin-bottom: 12px;
+}
+
+.subtitle {
+  color: #b7d9ff;
+  margin-bottom: 25px;
+  font-size: 19px;
+}
+
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 22px auto 30px;
+  max-width: 570px;
+}
+
+.time-box {
+  padding: 13px 5px;
+  border: 1px solid #287bce;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #102f65, #06152f);
+  box-shadow: 0 0 18px #087bff55, inset 0 0 15px #1265b833;
+}
+
+.time-box span {
+  display: block;
+  font-size: clamp(23px, 3vw, 32px);
+  font-weight: bold;
+  color: #8dccff;
+  text-shadow: 0 0 12px #168cff;
+  direction: ltr;
+}
+
+.time-box small {
+  display: block;
+  margin-top: 6px;
+  color: #b7d9ff;
+  font-size: 13px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 8px;
+  direction: rtl;
+  max-width: 850px;
+  margin: auto;
+}
+
+.day {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  border: 1px solid #2767ad;
+  background: linear-gradient(145deg, #12366d, #071a3b);
+  color: #d7edff;
+  font-size: 15px;
+  font-weight: bold;
+  box-shadow: 0 0 5px #087bff22;
+  overflow: hidden;
+  contain: layout paint;
+  scroll-margin: 35vh;
+}
+
+.day.today {
+  border: 2px solid #7ac8ff;
+  background: linear-gradient(145deg, #1765b5, #0b2d62);
+  box-shadow: 0 0 18px #168cff, inset 0 0 10px #6abaff55;
+  transform: scale(1.06);
+  z-index: 1;
+  cursor: pointer;
+}
+
+.day.today:hover {
+  box-shadow: 0 0 25px #168cff;
+}
+
+.day.passed::before,
+.day.passed::after,
+.day.manual-cross::before,
+.day.manual-cross::after {
+  content: "";
+  position: absolute;
+  width: 145%;
+  height: 3px;
+  background: #ff263f;
+  border-radius: 5px;
+  box-shadow: 0 0 8px #ff263f, 0 0 14px #ff263f;
+  top: 50%;
+  left: -22.5%;
+  transform-origin: center;
+  pointer-events: none;
+}
+
+.day.passed::before,
+.day.manual-cross::before {
+  transform: rotate(45deg);
+}
+
+.day.passed::after,
+.day.manual-cross::after {
+  transform: rotate(-45deg);
+}
+
+.day.manual-cross::before {
+  animation: drawCross 0.3s ease-out forwards;
+}
+
+.day.manual-cross::after {
+  animation: drawCross 0.3s ease-out 0.2s both;
+}
+
+@keyframes drawCross {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.day.last-day {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc((100% - 9 * 8px) / 10);
+  margin-top: 12px;
+  border-radius: 50%;
+  margin-bottom: 8px;
+  border: 1px solid #8bcaff;
+  background: linear-gradient(145deg, #ff0010, #05a1ff);
+  box-shadow: 0 0 16px #168cff66;
+}
+
+.day.last-day.today {
+  border: 2px solid #9bd5ff;
+  box-shadow: 0 0 23px #168cff;
+}
+
+@media (max-width: 750px) {
+  .grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .day.last-day {
+    width: calc((100% - 6 * 7px) / 7);
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    width: 94%;
+    padding-top: 25px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .day {
+    font-size: 15px;
+    border-radius: 9px;
+  }
+
+  .day.last-day {
+    width: calc((100% - 4 * 7px) / 5);
+  }
+
+  .countdown {
+    gap: 7px;
+  }
+
+  .time-box {
+    padding: 12px 3px;
+  }
+}
+
+.popup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: rgba(2, 5, 20, .78);
+  backdrop-filter: blur(5px);
+  opacity: 0;
+  visibility: hidden;
+  transition: .35s;
+}
+
+.popup-overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.popup-card {
+  position: relative;
+  width: min(390px, 100%);
+  padding: 35px 25px 27px;
+  text-align: center;
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: 85vh;
+  margin: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 50% 0%, #273c79, transparent 65%),
+    linear-gradient(145deg, #17264c, #0a112a);
+  box-shadow:
+    12px 12px 30px #020617,
+    -8px -8px 25px #263968,
+    inset 1px 1px 3px rgba(255,255,255,.12);
+  transform: scale(.75) translateY(30px);
+  transition: .45s cubic-bezier(.2, 1.4, .4, 1);
+}
+
+.popup-overlay.show .popup-card {
+  transform: scale(1) translateY(0);
+}
+
+.popup-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .5;
+  background-image:
+    radial-gradient(2px 2px at 15% 20%, white 100%, transparent),
+    radial-gradient(1px 1px at 80% 15%, white 100%, transparent),
+    radial-gradient(2px 2px at 75% 70%, #9ccaff 100%, transparent),
+    radial-gradient(1px 1px at 25% 80%, white 100%, transparent);
+  background-size: 130px 130px;
+}
+
+.popup-content {
+  position: relative;
+  z-index: 1;
+}
+
+.popup-star {
+  font-size: 55px;
+  margin-bottom: 5px;
+  display: inline-block;
+  filter: drop-shadow(0 0 13px #72aaff);
+  animation: floatStar 2.5s ease-in-out infinite;
+}
+
+@keyframes floatStar {
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-9px) rotate(8deg); }
+}
+
+.popup-title {
+  color: #c9e3ff;
+  font-size: 35px;
+  margin: 0 0 12px;
+  text-shadow: 0 0 15px #549bff;
+}
+
+.popup-message {
+  color: #e0e9ff;
+  font-size: 24px;
+  line-height: 1.8;
+  min-height: 0;
+  max-height: 45vh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  padding: 5px 3px;
+  scrollbar-width: thin;
+  scrollbar-color: #549bff transparent;
+  margin: 0 0 23px;
+}
+
+.popup-ok {
+  border: none;
+  outline: none;
+  cursor: pointer;
+  padding: 9px 45px;
+  border-radius: 15px;
+  color: #fff;
+  font-family: a;
+  font-size: 25px;
+  background: linear-gradient(145deg, #315da7, #17336c);
+  box-shadow:
+    6px 6px 13px #050b20,
+    -4px -4px 12px #294478;
+  transition: .2s;
+}
+
+.popup-ok:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 18px #428fff;
+}
+
+.popup-ok:active {
+  transform: scale(.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup-star,
+  .popup-card,
+  .popup-overlay {
+    animation: none;
+    transition: none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>مانده تا کنکور</h1>
+  <div class="subtitle">۱۱ تیر ۱۴۰۶ • ساعت ۸ صبح</div>
+
+  <div class="countdown">
+    <div class="time-box">
+      <span id="days">0</span>
+      <small>روز</small>
+    </div>
+
+    <div class="time-box">
+      <span id="hours">0</span>
+      <small>ساعت</small>
+    </div>
+
+    <div class="time-box">
+      <span id="minutes">0</span>
+      <small>دقیقه</small>
+    </div>
+
+    <div class="time-box">
+      <span id="seconds">0</span>
+      <small>ثانیه</small>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<audio id="crossSound" src="./marker-pen-writing-x-ni-sound-1-00-00.mp3" preload="auto"></audio>
+<audio id="popupSound" src="./NewProject.mp3" preload="auto"></audio>
+
+<div class="popup-overlay" id="popupOverlay">
+  <div class="popup-card">
+    <div class="popup-content">
+      <div class="popup-star">🩵</div>
+      <h2 class="popup-title" style="font-family: a;font-size: 18px;">خطاب به دختر کوچولوی نازم:</h2>
+      <p class="popup-message" id="popupMessage" style="font-family: a;"></p>
+      <button class="popup-ok" id="popupOk">بوس 💋</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const starField = document.createDocumentFragment();
+
+for (let i = 0; i < 110; i++) {
+  const star = document.createElement("span");
+  const size = Math.random() * 2.4 + 0.8;
+  const glow = Math.random() * 7 + 3;
+  const opacity = Math.random() * 0.55 + 0.35;
+  const colors = ["#ffffff", "#b9e2ff", "#8bcaff", "#d9caff"];
+  star.className = "sky-star";
+  star.style.left = Math.random() * 100 + "vw";
+  star.style.top = Math.random() * 100 + "vh";
+  star.style.width = size + "px";
+  star.style.height = size + "px";
+  star.style.setProperty("--glow-size", glow + "px");
+  star.style.setProperty("--star-opacity", opacity);
+  star.style.setProperty("--star-color", colors[Math.floor(Math.random() * colors.length)]);
+  star.style.setProperty("--twinkle-duration", Math.random() * 4 + 1.8 + "s");
+  star.style.setProperty("--twinkle-delay", Math.random() * -6 + "s");
+  starField.appendChild(star);
+}
+
+document.body.appendChild(starField);
+
+const targetDate = new Date(2027, 6, 2, 8, 0, 0);
+const totalDays = 365;
+const grid = document.getElementById("grid");
+const crossSound = document.getElementById("crossSound");
+const dayElements = [];
+
+let manuallyCrossed = new Set(
+  JSON.parse(localStorage.getItem("manuallyCrossedDays") || "[]")
+);
+
+for (let i = totalDays; i >= 1; i--) {
+  const day = document.createElement("div");
+  day.className = "day";
+  day.textContent = i;
+  day.id = "day-" + i;
+
+  if (i === 1) {
+    day.classList.add("last-day");
+  }
+
+  grid.appendChild(day);
+  dayElements[i] = day;
+}
+
+let lastRemainingDays = null;
+
+function updateDayStates(remainingDays, distance) {
+  if (remainingDays === lastRemainingDays) return;
+
+  lastRemainingDays = remainingDays;
+
+  for (let i = 1; i <= totalDays; i++) {
+    const day = dayElements[i];
+    day.classList.remove("passed", "today", "manual-cross");
+
+    if (i > remainingDays) {
+      day.classList.add("passed");
+    } else if (i === remainingDays && distance > 0) {
+      day.classList.add(manuallyCrossed.has(i) ? "manual-cross" : "today");
+    }
+  }
+}
+
+function update() {
+  const now = Date.now();
+  const distance = targetDate.getTime() - now;
+  const safeDistance = Math.max(0, distance);
+  const remainingDays = Math.min(
+    totalDays,
+    Math.ceil(safeDistance / 86400000)
+  );
+
+  document.getElementById("days").textContent =
+    Math.floor(safeDistance / 86400000);
+
+  document.getElementById("hours").textContent =
+    Math.floor((safeDistance % 86400000) / 3600000);
+
+  document.getElementById("minutes").textContent =
+    Math.floor((safeDistance % 3600000) / 60000);
+
+  document.getElementById("seconds").textContent =
+    Math.floor((safeDistance % 60000) / 1000);
+
+  updateDayStates(remainingDays, distance);
+}
+
+function playCrossSound() {
+  crossSound.currentTime = 0;
+  crossSound.play().catch(() => {});
+}
+
+grid.addEventListener("click", (event) => {
+  const day = event.target.closest(".day");
+
+  if (!day || !day.classList.contains("today")) return;
+
+  const dayNumber = Number(day.textContent);
+
+  if (manuallyCrossed.has(dayNumber)) return;
+
+  manuallyCrossed.add(dayNumber);
+
+  localStorage.setItem(
+    "manuallyCrossedDays",
+    JSON.stringify([...manuallyCrossed])
+  );
+
+  day.classList.remove("today");
+  day.classList.add("manual-cross");
+
+  playCrossSound();
+});
+
+update();
+setInterval(update, 1000);
+
+window.addEventListener("load", () => {
+  const distance = targetDate.getTime() - Date.now();
+
+  const remainingDays = Math.min(
+    totalDays,
+    Math.ceil(Math.max(0, distance) / 86400000)
+  );
+
+  const currentDay = dayElements[Math.max(1, remainingDays)];
+
+  if (currentDay) {
+    setTimeout(() => {
+      currentDay.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    }, 300);
+  }
+});
+
+const messages = [
+  "خیلی بهت افتخار میکنم دردونمم✨",
+  "من توی هر شرایطی پشتتم و هواتو دارم🤏🏻",
+  "خیلیی دوست دارمم🩵",
+  "تا ابد مال خود خودمی جوجهه",
+  "دور اون چشمای کهکشانیت بگردم منن💕",
+  "خوشگلی بیشتر از همه باوراا✨",
+  "باید اعتراف کنم که\n:تو سلبریتی کراش منی",
+  "من تموم فرداهای زندگیمو با تو چیدم🩵",
+  "تو چشات میبینم قدرت خدا:)",
+  "من بهت خیلی ایمان دارم تو از پسش برمیای🤏🏻",
+  "هرموقع احساس کردی خسته شدی و دیگه نمیشه، بیا پیش خودم",
+  "تو زندگیمی،نفسمی،عمرمی،نانازمی،جوجومی،عشقمی،تمام دارایی منی💕"
+];
+
+let typedText = "";
+
+const popupOverlay = document.getElementById("popupOverlay");
+const popupMessage = document.getElementById("popupMessage");
+const popupOk = document.getElementById("popupOk");
+const popupSound = document.getElementById("popupSound");
+
+function openPopup() {
+  const randomIndex = Math.floor(Math.random() * messages.length);
+
+  popupMessage.textContent = messages[randomIndex];
+  popupOverlay.classList.add("show");
+}
+
+function closePopup() {
+  popupOverlay.classList.remove("show");
+}
+
+document.addEventListener("keydown", (event) => {
+  if (
+    event.ctrlKey ||
+    event.altKey ||
+    event.metaKey ||
+    event.key.length !== 1
+  ) {
+    return;
+  }
+
+  typedText += event.key.toLowerCase();
+
+  if (typedText.length > 4) {
+    typedText = typedText.slice(-4);
+  }
+
+  if (typedText === "alin") {
+    typedText = "";
+    openPopup();
+  }
+});
+
+popupOk.addEventListener("click", () => {
+  popupSound.currentTime = 0;
+  popupSound.play().catch(() => {});
+  closePopup();
+});
+
+popupOverlay.addEventListener("click", (event) => {
+  if (event.target === popupOverlay) {
+    closePopup();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closePopup();
+  }
+});
+</script>
+
+</body>
+</html>
